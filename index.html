@@ -876,6 +876,7 @@
         <span class="grow" style="margin-left:auto"><select id="sonstBereichSel" onchange="setSonstBereich(this.value)" style="width:auto;min-width:180px">
           <option value="kartenvorverkauf">🎟 Kartenvorverkauf</option>
           <option value="essen">🍔 Essen bestellen</option>
+          <option value="kalender">📅 Kalender-Shop</option>
         </select></span>
       </div>
       <div id="sonstBody"></div>
@@ -961,9 +962,11 @@ let staendchen = [];
 let staendchenSpendendosen = [];
 let staendchenBereich = 'liste';
 let sonstBereich = 'kartenvorverkauf';
+let kalenderShopCfg = null, kalenderBestellungen = [], kshopFilter = 'offen';
 const SONST_ITEMS = [
   {key:'kartenvorverkauf', label:'🎟 Kartenvorverkauf'},
   {key:'essen', label:'🍔 Essen bestellen'},
+  {key:'kalender', label:'📅 Kalender-Shop'},
   // weitere „Sonstiges"-Unterseiten hier ergänzen
 ];
 let flyoutHideTimer = null;
@@ -1102,7 +1105,7 @@ async function logout(){ await sb.auth.signOut(); me=null; location.reload(); }
 /* ================= Daten laden ================= */
 async function loadAll(){
   const nowISO=new Date().toISOString();
-  const [m,t,e,s,sa,skat,pd,pb,inv,sp,kv,kvt,kl,klv,fs,fsv,dk,hf,er,em,eb,ers,erg,st,sd,fk,am,bs,tc,vk] = await Promise.all([
+  const [m,t,e,s,sa,skat,pd,pb,inv,sp,kv,kvt,kl,klv,fs,fsv,dk,hf,er,em,eb,ers,erg,st,sd,fk,am,bs,tc,vk,ksc,ksb] = await Promise.all([
     sb.from('profiles').select('id,display_name,username,role,email,avatar_color,avatar_url,geschlecht,pausiert,geburtsdatum').order('display_name'),
     sb.from('finanzbuchungen').select('*').order('datum',{ascending:false}),
     sb.from('veranstaltungen').select('*').order('datum',{ascending:false}),
@@ -1133,6 +1136,8 @@ async function loadAll(){
     sb.from('bingo_state').select('state').eq('id',1).maybeSingle(),
     canSeeStrafen() ? sb.from('thron_config').select('value').eq('key','admin_schreiber_sichtbar').maybeSingle() : Promise.resolve({data:null,error:null}),
     canSeeStrafen() ? sb.from('thron_config').select('value').eq('key','veranstaltung_kategorien').maybeSingle() : Promise.resolve({data:null,error:null}),
+    sb.from('kalender_shop_config').select('*').eq('id',1).maybeSingle(),
+    sb.from('kalender_bestellungen').select('*').order('created_at',{ascending:false}),
   ]);
   [m,t,e].forEach(r=>{ if(r.error) console.warn(r.error.message); });
   members = m.data||[]; transactions = t.data||[]; events = e.data||[];
@@ -1174,6 +1179,9 @@ async function loadAll(){
   strafenkatalog = (skat&&skat.data)||[];
   if(skat&&skat.error) console.warn('strafenkatalog:',skat.error.message);
   bingoRemoteState = (bs&&bs.data&&bs.data.state)||null;
+  kalenderShopCfg = (ksc&&ksc.data)||null; kalenderBestellungen = (ksb&&ksb.data)||[];
+  if(ksc&&ksc.error) console.warn('kalender_shop_config:',ksc.error.message);
+  if(ksb&&ksb.error) console.warn('kalender_bestellungen:',ksb.error.message);
   if(bs&&bs.error) console.warn('bingo_state:',bs.error.message);
   // Offene Beträge aus der App (Strafen + Posten) je Mitglied – defensiv, falls Zugriff fehlt
   strafenMap={}; (s&&s.data||[]).forEach(x=>{ strafenMap[x.mitglied_id]=(strafenMap[x.mitglied_id]||0)+Number(x.betrag); });
@@ -5014,6 +5022,7 @@ function renderSonstiges(){
   if(sel){ sel.innerHTML=SONST_ITEMS.map(it=>`<option value="${it.key}" ${it.key===sonstBereich?'selected':''}>${it.label}</option>`).join(''); }
   if(sonstBereich==='kartenvorverkauf') renderKartenvorverkauf();
   if(sonstBereich==='essen') renderEssen();
+  if(sonstBereich==='kalender') renderKalenderShop();
 }
 /* ---- Sonstiges: Hover-Flyout in der Navigation ---- */
 function showSonstFlyout(btn){
@@ -5129,6 +5138,148 @@ function selectVeranstFlyout(id){
 function setKvvSel(id){ kvvSel=id; renderKartenvorverkauf(); }
 function ensureKvvSel(){ if(!kvvSel || !kartenvorverkauf.find(a=>a.id===kvvSel)) kvvSel = kartenvorverkauf[0]?kartenvorverkauf[0].id:null; }
 
+/* ---- Sonstiges: Kalender-Shop (öffentliche Seite /kalender/) ----
+   Bestellungen kommen über die RPC kalender_bestellen() von der Shop-Seite rein.
+   Hier: Einstellungen (Preis, Bestand, Bankdaten, PayPal, Schalter) + Bestellliste abhaken. */
+const KSHOP_URL = location.origin + '/kalender/';
+function kshopFmtDT(iso){ if(!iso) return ''; const d=new Date(iso); return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}); }
+function renderKalenderShop(){
+  const body=document.getElementById('sonstBody');
+  const c=kalenderShopCfg;
+  if(!c){
+    body.innerHTML=`<div class="note">Der Kalender-Shop ist noch nicht eingerichtet: bitte einmal <b>add_kalender_shop.sql</b> im Supabase SQL-Editor ausführen und die Seite neu laden.</div>`;
+    return;
+  }
+  const aktiv=kalenderBestellungen.filter(b=>!b.storniert);
+  const verkauft=aktiv.reduce((s,b)=>s+b.anzahl,0);
+  const erloes=aktiv.reduce((s,b)=>s+Number(b.betrag),0);
+  const bezahlt=aktiv.filter(b=>b.bezahlt).reduce((s,b)=>s+Number(b.betrag),0);
+  const rest=c.bestand==null?null:Math.max(0,c.bestand-verkauft);
+  const zuErledigen=aktiv.filter(b=>b.bezahlt&&!b.erledigt).length;
+  const filt={
+    offen:b=>!b.storniert&&(!b.bezahlt||!b.erledigt),
+    alle:b=>true,
+    erledigt:b=>!b.storniert&&b.bezahlt&&b.erledigt,
+    storniert:b=>b.storniert,
+  }[kshopFilter]||(b=>true);
+  const list=kalenderBestellungen.filter(filt);
+  const fehlt=[]; if(!c.iban&&!c.paypal_me) fehlt.push('IBAN oder PayPal'); if(!c.kontakt) fehlt.push('Kontakt');
+  body.innerHTML=`
+    <div class="panel">
+      <h3>📅 Kalender-Shop
+        <span class="grow">
+          <span class="pill ${c.aktiv?'ok':'no'}">${c.aktiv?'Shop offen':'Shop geschlossen'}</span>
+          <a class="btn ghost sm" href="${KSHOP_URL}" target="_blank" rel="noopener">🔗 Shop-Seite öffnen</a>
+          <button class="btn ghost sm" onclick="navigator.clipboard.writeText('${KSHOP_URL}').then(()=>alert('Link kopiert: ${KSHOP_URL}'))">📋 Link kopieren</button>
+        </span>
+      </h3>
+      ${fehlt.length?`<div class="note">Bevor der Shop öffnen kann, fehlt noch: <b>${fehlt.join(', ')}</b>.</div>`:''}
+    </div>
+    <div class="cards">
+      <div class="card"><div class="label">Verkauft</div><div class="value">${verkauft}${c.bestand!=null?' / '+c.bestand:''}</div></div>
+      <div class="card"><div class="label">Noch verfügbar</div><div class="value orange">${rest==null?'–':rest}</div></div>
+      <div class="card"><div class="label">Erlös gesamt</div><div class="value">${eur(erloes)}</div></div>
+      <div class="card"><div class="label">Bezahlt</div><div class="value green">${eur(bezahlt)}</div></div>
+      <div class="card"><div class="label">Offen</div><div class="value red">${eur(erloes-bezahlt)}</div></div>
+      <div class="card"><div class="label">Bezahlt, noch übergeben</div><div class="value blue">${zuErledigen}</div></div>
+    </div>
+    <div class="panel">
+      <h3>Bestellungen
+        <span class="grow">
+          <select onchange="kshopFilter=this.value;renderKalenderShop()" style="width:auto">
+            ${[['offen','Offene'],['alle','Alle'],['erledigt','Erledigt'],['storniert','Storniert']].map(([k,l])=>`<option value="${k}" ${k===kshopFilter?'selected':''}>${l}</option>`).join('')}
+          </select>
+        </span>
+      </h3>
+      ${list.length?`<table><thead><tr><th>Nr.</th><th>Eingang</th><th>Name / Kontakt</th><th>Anz.</th><th>Lieferung</th><th>Zahlung</th><th>Betrag</th><th>Bezahlt</th><th>Übergeben</th><th></th></tr></thead><tbody>
+        ${list.map(b=>`<tr style="${b.storniert?'opacity:.5;text-decoration:line-through':''}">
+          <td><b>${b.nr}</b></td>
+          <td>${kshopFmtDT(b.created_at)}</td>
+          <td><b>${esc(b.name)}</b>
+            <div class="submuted">${[b.email?`<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`:'',b.telefon?`<a href="tel:${esc(b.telefon)}">${esc(b.telefon)}</a>`:''].filter(Boolean).join(' · ')}</div>
+            ${b.bemerkung?`<div class="submuted">💬 ${esc(b.bemerkung)}</div>`:''}
+            ${b.notiz?`<div class="submuted">📝 ${esc(b.notiz)}</div>`:''}</td>
+          <td>${b.anzahl}</td>
+          <td>${b.lieferart==='versand'?`<span class="pill blue mini">Versand</span><div class="submuted" style="white-space:pre-line">${esc(b.adresse)}</div>`:'<span class="pill gray mini">Abholung</span>'}</td>
+          <td><span class="pill ${b.zahlart==='paypal'?'blue':'gray'} mini">${b.zahlart==='paypal'?'PayPal':'Überweisung'}</span></td>
+          <td>${eur(b.betrag)}</td>
+          <td><button class="btn sm ${b.bezahlt?'':'ghost'}" onclick="kshopToggle('${b.id}','bezahlt')" ${b.storniert?'disabled':''}>${b.bezahlt?'✓ bezahlt':'offen'}</button></td>
+          <td><button class="btn sm ${b.erledigt?'':'ghost'}" onclick="kshopToggle('${b.id}','erledigt')" ${b.storniert?'disabled':''}>${b.erledigt?'✓ erledigt':'offen'}</button></td>
+          <td style="white-space:nowrap">
+            <button class="btn ghost sm" title="Interne Notiz" onclick="kshopNotiz('${b.id}')">📝</button>
+            <button class="btn ghost sm" title="${b.storniert?'Wiederherstellen':'Stornieren'}" onclick="kshopStorno('${b.id}')">${b.storniert?'↺':'✖'}</button>
+            <button class="btn ghost sm" title="Löschen" onclick="kshopDelete('${b.id}')">🗑️</button>
+          </td></tr>`).join('')}
+      </tbody></table>`:'<div class="submuted">Keine Bestellungen in dieser Ansicht.</div>'}
+    </div>
+    <div class="panel">
+      <h3>⚙️ Einstellungen</h3>
+      <div class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+        <label>Preis pro Kalender (€)<input id="ks_preis" type="number" step="0.01" min="0" value="${c.preis}"></label>
+        <label>Bestand gesamt (leer = ohne Zähler)<input id="ks_bestand" type="number" min="0" value="${c.bestand??''}"></label>
+        <label>Versandkosten pro Bestellung (€)<input id="ks_versandkosten" type="number" step="0.01" min="0" value="${c.versandkosten}"></label>
+        <label>Kontakt für Rückfragen<input id="ks_kontakt" value="${esc(c.kontakt||'')}" placeholder="z. B. E-Mail oder Handynummer"></label>
+        <label>Kontoinhaber<input id="ks_kontoinhaber" value="${esc(c.kontoinhaber||'')}"></label>
+        <label>IBAN<input id="ks_iban" value="${esc(c.iban||'')}" placeholder="DE.."></label>
+        <label>BIC (optional)<input id="ks_bic" value="${esc(c.bic||'')}"></label>
+        <label>PayPal.me-Name<input id="ks_paypal_me" value="${esc(c.paypal_me||'')}" placeholder="nur der Name aus paypal.me/NAME"></label>
+        <label>Abholung – Hinweistext<input id="ks_abholung_text" value="${esc(c.abholung_text||'')}"></label>
+      </div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;margin:14px 0">
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ks_aktiv" ${c.aktiv?'checked':''} style="width:auto"> Shop offen (nimmt Bestellungen an)</label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ks_abholung_aktiv" ${c.abholung_aktiv?'checked':''} style="width:auto"> Abholung anbieten</label>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ks_versand_aktiv" ${c.versand_aktiv?'checked':''} style="width:auto"> Versand anbieten</label>
+      </div>
+      <button class="btn" onclick="kshopSaveCfg()">💾 Einstellungen speichern</button>
+    </div>`;
+}
+async function kshopSaveCfg(){
+  const num=(id,def)=>{ const v=val(id).replace(',','.'); return v===''?def:Number(v); };
+  const patch={
+    preis:num('ks_preis',7.99), bestand:num('ks_bestand',null), versandkosten:num('ks_versandkosten',0),
+    kontakt:val('ks_kontakt')||null, kontoinhaber:val('ks_kontoinhaber')||null,
+    iban:val('ks_iban').replace(/\s+/g,' ').toUpperCase()||null, bic:val('ks_bic').toUpperCase()||null,
+    paypal_me:val('ks_paypal_me').replace(/^https?:\/\/(www\.)?paypal\.me\//i,'').replace(/\/.*$/,'')||null,
+    abholung_text:val('ks_abholung_text')||null,
+    aktiv:document.getElementById('ks_aktiv').checked,
+    abholung_aktiv:document.getElementById('ks_abholung_aktiv').checked,
+    versand_aktiv:document.getElementById('ks_versand_aktiv').checked,
+    updated_at:new Date().toISOString(),
+  };
+  if(patch.aktiv && !patch.iban && !patch.paypal_me){ alert('Zum Öffnen des Shops braucht es mindestens eine IBAN oder einen PayPal.me-Namen.'); return; }
+  if(patch.aktiv && !patch.abholung_aktiv && !patch.versand_aktiv){ alert('Bitte mindestens Abholung oder Versand anbieten.'); return; }
+  const {error}=await sb.from('kalender_shop_config').update(patch).eq('id',1);
+  if(error){ alert('Fehler: '+error.message); return; }
+  await loadAll();
+}
+async function kshopToggle(id,feld){
+  const b=kalenderBestellungen.find(x=>x.id===id); if(!b) return;
+  const neu=!b[feld];
+  const {error}=await sb.from('kalender_bestellungen').update({[feld]:neu,[feld+'_at']:neu?new Date().toISOString():null}).eq('id',id);
+  if(error){ alert('Fehler: '+error.message); return; }
+  await loadAll();
+}
+async function kshopNotiz(id){
+  const b=kalenderBestellungen.find(x=>x.id===id); if(!b) return;
+  const t=prompt('Interne Notiz zu Bestellung Nr. '+b.nr+':', b.notiz||''); if(t===null) return;
+  const {error}=await sb.from('kalender_bestellungen').update({notiz:t.trim()||null}).eq('id',id);
+  if(error){ alert('Fehler: '+error.message); return; }
+  await loadAll();
+}
+async function kshopStorno(id){
+  const b=kalenderBestellungen.find(x=>x.id===id); if(!b) return;
+  if(!b.storniert && !confirm('Bestellung Nr. '+b.nr+' ('+b.name+') stornieren? Die Kalender werden wieder als verfügbar gezählt.')) return;
+  const {error}=await sb.from('kalender_bestellungen').update({storniert:!b.storniert}).eq('id',id);
+  if(error){ alert('Fehler: '+error.message); return; }
+  await loadAll();
+}
+async function kshopDelete(id){
+  const b=kalenderBestellungen.find(x=>x.id===id); if(!b) return;
+  if(!confirm('Bestellung Nr. '+b.nr+' ('+b.name+') endgültig löschen? Das kann nicht rückgängig gemacht werden.')) return;
+  const {error}=await sb.from('kalender_bestellungen').delete().eq('id',id);
+  if(error){ alert('Fehler: '+error.message); return; }
+  await loadAll();
+}
 function renderKartenvorverkauf(){
   ensureKvvSel();
   const body=document.getElementById('sonstBody');
