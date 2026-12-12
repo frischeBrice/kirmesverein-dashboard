@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sexy Burschenkalender 2027 – Apfelstädter Jugendkirmesgesellschaft</title>
+<meta name="description" content="Der Sexy Burschenkalender 2027 der Apfelstädter Jugendkirmesgesellschaft – 12 Monate, 12 Motive, jetzt für 7,99 € bestellen.">
+<meta property="og:title" content="Sexy Burschenkalender 2027">
+<meta property="og:description" content="12 Monate, 12 Motive – jetzt bestellen, solange der Vorrat reicht.">
+<meta property="og:image" content="img/p01.jpg">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1d2127; --panel:#272c34; --panel2:#30363f; --line:#3a414b;
+    --text:#eef1f4; --muted:#a3adb8; --accent:#e8a13a; --accent-d:#c9862a;
+    --red:#e05c5c; --green:#3fb27f; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Montserrat,system-ui,sans-serif}
+  img{max-width:100%;display:block}
+  a{color:var(--accent)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  header.top{position:sticky;top:0;z-index:20;background:rgba(29,33,39,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+  header.top img{width:36px;height:36px}
+  header.top .club{font-weight:700;font-size:14px;line-height:1.2}
+  header.top .grow{flex:1}
+  .btn{display:inline-block;border:0;border-radius:999px;background:var(--accent);color:#1d2127;font:700 15px Montserrat,sans-serif;padding:12px 24px;cursor:pointer;text-decoration:none;transition:background .15s}
+  .btn:hover{background:var(--accent-d)}
+  .btn.sm{padding:8px 16px;font-size:14px}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+
+  .hero{padding:48px 0 40px}
+  .hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:44px;align-items:center}
+  .hero .cover{border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.55);transform:rotate(-1.5deg);cursor:zoom-in}
+  .kicker{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+  h1{margin:8px 0 14px;font-size:clamp(38px,5vw,58px);line-height:1.02}
+  h1 .script{font-family:"Playfair Display",serif;font-style:italic;font-weight:700;display:block;color:var(--accent)}
+  h1 .caps{letter-spacing:.06em;font-weight:800}
+  .lead{color:var(--muted);font-size:17px;margin:0 0 22px}
+  .price{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .price b{font-size:40px;font-weight:800}
+  .stock{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+  .stock::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+  .stock.low::before{background:var(--accent)}
+  .stock.out::before{background:var(--red)}
+  .facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:22px 0 0;padding:0;list-style:none;color:var(--muted);font-size:14px}
+  .facts li::before{content:"✓ ";color:var(--accent);font-weight:800}
+
+  section.block{padding:56px 0;border-top:1px solid var(--line)}
+  h2{font-size:30px;margin:0 0 6px}
+  h2 em{font-family:"Playfair Display",serif;color:var(--accent)}
+  .sub{color:var(--muted);margin:0 0 28px}
+
+  .months{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .months button{all:unset;cursor:zoom-in;border-radius:8px;overflow:hidden;position:relative;background:var(--panel)}
+  .months img{aspect-ratio:1.41;object-fit:cover;width:100%;transition:transform .3s}
+  .months button:hover img{transform:scale(1.04)}
+  .months button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .secret{position:relative;border-radius:8px;overflow:hidden;background:var(--panel);cursor:not-allowed;user-select:none}
+  .secret img{aspect-ratio:1.41;object-fit:cover;width:100%}
+  .secret .q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:italic 700 86px "Playfair Display",serif;color:var(--accent);text-shadow:0 4px 24px rgba(0,0,0,.6)}
+  .secret .m{position:absolute;left:12px;bottom:8px;font-weight:800;font-size:22px;letter-spacing:.02em;color:rgba(255,255,255,.85);text-transform:uppercase}
+  .secret:hover .q{transform:scale(1.08);transition:transform .2s}
+  .extras{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+  .extras figure{margin:0}
+  .extras figcaption{color:var(--muted);font-size:13px;margin-top:6px;text-align:center}
+
+  .order{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+  .field{margin-bottom:16px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 13px;font:15px Montserrat,sans-serif}
+  input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+  textarea{resize:vertical;min-height:80px}
+  .hint{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .qty{display:flex;align-items:center;gap:0;width:max-content;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .qty button{all:unset;cursor:pointer;width:44px;height:44px;text-align:center;font-size:20px;font-weight:700;background:var(--panel2)}
+  .qty button:hover{background:var(--line)}
+  .qty input{width:60px;text-align:center;border:0;border-radius:0;font-weight:700;font-size:17px}
+  .choices{display:grid;gap:10px}
+  .choice{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--bg)}
+  .choice:has(input:checked){border-color:var(--accent);background:rgba(232,161,58,.08)}
+  .choice input{width:auto;margin-top:4px;accent-color:var(--accent)}
+  .choice b{display:block;font-size:15px}
+  .choice span{color:var(--muted);font-size:13px}
+  .choice.off{opacity:.45;pointer-events:none}
+  .hp{position:absolute;left:-9999px}
+  .sum{position:sticky;top:80px}
+  .sum img{border-radius:6px;margin-bottom:16px}
+  .sum .line{display:flex;justify-content:space-between;padding:6px 0;color:var(--muted)}
+  .sum .total{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-weight:800;font-size:20px}
+  .sum .btn{width:100%;margin-top:18px}
+  .err{background:rgba(224,92,92,.12);border:1px solid var(--red);color:#ffc9c9;border-radius:10px;padding:10px 14px;margin-top:14px;font-size:14px;display:none}
+  .notice{background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted)}
+
+  .done{max-width:640px;margin:0 auto;text-align:center}
+  .done .big{font-size:52px}
+  .pay{text-align:left;margin-top:22px}
+  .pay dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+  .pay dt{color:var(--muted)}
+  .pay dd{margin:0;font-weight:700;overflow-wrap:anywhere;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .copy{all:unset;cursor:pointer;font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+  .paypal{background:#ffc439;color:#003087}
+  .paypal:hover{background:#f2b52a}
+
+  .faq details{border-bottom:1px solid var(--line);padding:14px 0}
+  .faq summary{cursor:pointer;font-weight:700}
+  .faq p{color:var(--muted);margin:10px 0 0}
+
+  footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between}
+  #impressum{display:none;margin-top:18px;width:100%}
+  #impressum.show{display:block}
+
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .lightbox.show{display:flex}
+  .lightbox img{max-height:88vh;max-width:min(1400px,92vw);border-radius:6px}
+  .lightbox .x,.lightbox .nav{all:unset;cursor:pointer;position:absolute;color:#fff;font-size:34px;width:52px;height:52px;text-align:center;line-height:52px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .lightbox .x{top:16px;right:16px}
+  .lightbox .prev{left:16px;top:50%;transform:translateY(-50%)}
+  .lightbox .next{right:16px;top:50%;transform:translateY(-50%)}
+  .lightbox .cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#ccc;font-size:14px}
+
+  @media (max-width:860px){
+    .hero .wrap,.order{grid-template-columns:1fr}
+    .hero{padding-top:28px}
+    .sum{position:static}
+    .extras{grid-template-columns:1fr}
+    header.top .club{display:none}
+  }
+  @media (max-width:520px){
+    .row2{grid-template-columns:1fr}
+    .pay dl{grid-template-columns:1fr;gap:2px}
+    .pay dd{margin-bottom:10px}
+    .card.pay{padding:18px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <img src="img/logo.png" alt="Wappen der Apfelstädter Jugendkirmesgesellschaft">
+    <div class="club">Apfelstädter<br>Jugendkirmesgesellschaft e.V.</div>
+    <span class="grow"></span>
+    <a class="btn sm" href="#bestellen">Jetzt bestellen</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <img class="cover" src="img/p01.jpg" alt="Titelseite des Sexy Burschenkalenders 2027" data-lb="0">
+    <div>
+      <div class="kicker">Restposten · solange der Vorrat reicht</div>
+      <h1><span class="script">sexy</span><span class="caps">Burschen&shy;kalender</span> 2027</h1>
+      <p class="lead">Zwölf Monate, zwölf Motive: Die Burschen der Apfelstädter Kirmes zeigen sich von ihrer besten Seite. Welche Motive dich erwarten? Drei verraten wir, der Rest bleibt eine Überraschung.</p>
+      <div class="price"><b id="heroPrice">7,99 €</b> <span id="stockPill" class="stock" hidden></span></div>
+      <a class="btn" href="#bestellen">Kalender bestellen</a>
+      <ul class="facts">
+        <li>Querformat, ca. A4</li>
+        <li>Feiertage &amp; Kirmestermine eingetragen</li>
+        <li>Erlös geht an die Kirmes</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="einblick">
+  <div class="wrap">
+    <h2>Ein Blick <em>hinein</em></h2>
+    <p class="sub">Drei Monate verraten wir schon mal, der Rest bleibt eine Überraschung. Klick auf ein Bild für die große Ansicht.</p>
+    <div class="months" id="months"></div>
+    <div class="extras" id="extras"></div>
+  </div>
+</section>
+
+<section class="block" id="bestellen">
+  <div class="wrap">
+    <h2>Jetzt <em>bestellen</em></h2>
+    <p class="sub">Formular ausfüllen, danach bekommst du die Zahlungsdaten angezeigt. Sobald das Geld da ist, kümmern wir uns um deinen Kalender.</p>
+    <div id="orderArea"><div class="notice">Lade Shop…</div></div>
+  </div>
+</section>
+
+<section class="block faq">
+  <div class="wrap">
+    <h2>Fragen &amp; <em>Antworten</em></h2>
+    <details><summary>Wie bezahle ich?</summary><p>Nach dem Absenden siehst du unsere Bankverbindung bzw. einen PayPal-Link mit dem passenden Betrag. Gib bitte die Bestellnummer als Verwendungszweck an, damit wir die Zahlung zuordnen können.</p></details>
+    <details><summary>Wann bekomme ich meinen Kalender?</summary><p>Sobald deine Zahlung eingegangen ist. Bei Abholung melden wir uns wegen eines Termins, beim Versand geht der Kalender in den nächsten Tagen raus.</p></details>
+    <details><summary>Kann ich mehrere Kalender bestellen?</summary><p>Klar, die Anzahl kannst du im Formular wählen. Die Versandkosten fallen pro Bestellung nur einmal an.</p></details>
+    <details><summary>Wofür wird das Geld verwendet?</summary><p>Der Erlös fließt in die Apfelstädter Kirmes und die Arbeit unseres Vereins.</p></details>
+    <p id="kontaktLine" class="sub" style="margin-top:20px" hidden></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Apfelstädter Jugendkirmesgesellschaft e.V.</div>
+    <div><a href="#" onclick="toggleImpressum(event)">Impressum &amp; Datenschutz</a></div>
+    <div id="impressum">
+      <p><b>Impressum</b><br>
+      Apfelstädter Jugendkirmesgesellschaft e.V.<br>
+      <span id="impAdresse">Zum Herrentor 7, 99334 Amt Wachsenburg</span><br>
+      Vertreten durch: <span id="impVertreten">Fabrice Kecke (1. Vorsitzender)</span><br>
+      Kontakt: <span id="impKontakt">keckefabrice@gmail.com</span><br>
+      Registergericht / Vereinsregister: <span id="impRegister">Amtsgericht Gotha, VR 140923</span><br>
+      Verantwortlich für den Inhalt: Fabrice Kecke, Anschrift wie oben</p>
+      <p><b>Datenschutz</b><br>
+      Die im Bestellformular angegebenen Daten (Name, Kontakt, ggf. Adresse) verwenden wir ausschließlich zur Abwicklung deiner Kalenderbestellung und löschen sie, sobald sie dafür nicht mehr gebraucht werden. Gespeichert werden sie bei unserem Datenbank-Anbieter Supabase (Server in der EU). Bei Zahlung per PayPal gelten zusätzlich die Datenschutzbestimmungen von PayPal. Auf Anfrage geben wir Auskunft über deine gespeicherten Daten oder löschen sie.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lb" role="dialog" aria-modal="true" aria-label="Bildansicht">
+  <button class="x" onclick="closeLb()" aria-label="Schließen">×</button>
+  <button class="nav prev" onclick="stepLb(-1)" aria-label="Vorheriges Bild">‹</button>
+  <img id="lbImg" alt="">
+  <button class="nav next" onclick="stepLb(1)" aria-label="Nächstes Bild">›</button>
+  <div class="cap" id="lbCap"></div>
+</div>
+
+<script>
+/* ===== Konfiguration ===== */
+const SUPABASE_URL = 'https://cojfcepqdaooycjivmmv.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNvamZjZXBxZGFvb3ljaml2bW12Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyMDI1MzMsImV4cCI6MjA5NDc3ODUzM30.jNb-k4yqU9KN14QBJUMJYdFF9ugbaJnnNN_CUwlbfBs';
+// Impressum
+const IMPRESSUM = {
+  adresse: 'Zum Herrentor 7, 99334 Amt Wachsenburg',
+  vertreten: 'Fabrice Kecke (1. Vorsitzender)',
+  kontakt: 'keckefabrice@gmail.com',
+  register: 'Amtsgericht Gotha, VR 140923',
+};
+
+/* ===== Bilder ===== */
+const MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+// Seiten im PDF: 1 Titel, 2–3 Collagen, dann je Monat Foto (gerade) + Kalenderblatt (ungerade), 28 Danke.
+// Nur Februar, August und Oktober werden gezeigt; die anderen Monate bleiben eine Überraschung
+// (nur stark verschwommene Vorschau xNN.jpg liegt auf dem Server, keine Originale).
+const pad = n => String(n).padStart(2,'0');
+const SICHTBAR = ['Februar','August','Oktober'];
+const MONATS_KACHELN = MONATE.map((m,i)=>({nr:pad(4+i*2), cap:m, offen:SICHTBAR.includes(m)}));
+const GALLERY = [
+  {src:'p01', cap:'Titelseite'},
+  ...MONATS_KACHELN.filter(k=>k.offen).map(k=>({src:'p'+k.nr, cap:k.cap})),
+  {src:'p05', cap:'So sieht ein Kalenderblatt aus'},
+  {src:'p28', cap:'Unser Dankeschön'},
+];
+const lbIndex = src => GALLERY.findIndex(g=>g.src===src);
+document.getElementById('months').innerHTML = MONATS_KACHELN.map(k=> k.offen
+  ? `<button data-lb="${lbIndex('p'+k.nr)}" aria-label="${k.cap} groß anzeigen"><img loading="lazy" src="img/t${k.nr}.jpg" alt="Kalendermotiv ${k.cap}"></button>`
+  : `<div class="secret" title="Wird nicht verraten – kauf den Kalender!"><img loading="lazy" src="img/x${k.nr}.jpg" alt=""><span class="q">?</span><span class="m">${k.cap}</span></div>`).join('');
+document.getElementById('extras').innerHTML = GALLERY.slice(-2).map(g=>
+  `<figure><div class="months"><button data-lb="${lbIndex(g.src)}" aria-label="${g.cap} groß anzeigen"><img loading="lazy" src="img/t${g.src.slice(1)}.jpg" alt="${g.cap}"></button></div><figcaption>${g.cap}</figcaption></figure>`).join('');
+document.addEventListener('click', e=>{ const t=e.target.closest('[data-lb]'); if(t) openLb(+t.dataset.lb); });
+
+let lbIdx=0;
+function openLb(i){ lbIdx=i; showLb(); document.getElementById('lb').classList.add('show'); }
+function showLb(){ const g=GALLERY[lbIdx]; const im=document.getElementById('lbImg'); im.src='img/'+g.src+'.jpg'; im.alt=g.cap; document.getElementById('lbCap').textContent=g.cap+'  ·  '+(lbIdx+1)+' / '+GALLERY.length; }
+function stepLb(d){ lbIdx=(lbIdx+d+GALLERY.length)%GALLERY.length; showLb(); }
+function closeLb(){ document.getElementById('lb').classList.remove('show'); }
+document.getElementById('lb').addEventListener('click', e=>{ if(e.target.id==='lb') closeLb(); });
+document.addEventListener('keydown', e=>{ if(!document.getElementById('lb').classList.contains('show')) return;
+  if(e.key==='Escape') closeLb(); if(e.key==='ArrowRight') stepLb(1); if(e.key==='ArrowLeft') stepLb(-1); });
+
+/* ===== Helfer ===== */
+const eur = v => Number(v).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(fn, args){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {method:'POST',
+    headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+    body: JSON.stringify(args||{})});
+  const data = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((data&&data.message)||'Verbindung fehlgeschlagen. Bitte später nochmal versuchen.');
+  return data;
+}
+function toggleImpressum(e){ e.preventDefault(); const el=document.getElementById('impressum'); el.classList.toggle('show'); if(el.classList.contains('show')) el.scrollIntoView({behavior:'smooth'}); }
+for(const [k,v] of Object.entries(IMPRESSUM)){ const el=document.getElementById('imp'+k[0].toUpperCase()+k.slice(1)); if(el) el.textContent=v; }
+
+/* ===== Shop ===== */
+let shop=null;
+async function loadShop(){
+  const area=document.getElementById('orderArea');
+  try{ shop = await rpc('kalender_shop_info'); }
+  catch(e){ area.innerHTML=`<div class="notice">Der Shop ist gerade nicht erreichbar. Bitte versuch es später nochmal.</div>`; return; }
+  document.getElementById('heroPrice').textContent = eur(shop.preis);
+  if(shop.kontakt){ const k=document.getElementById('kontaktLine'); k.hidden=false; k.innerHTML='Noch Fragen? Schreib uns: <b>'+esc(shop.kontakt)+'</b>'; }
+  const pill=document.getElementById('stockPill');
+  if(shop.verfuegbar!==null && shop.verfuegbar!==undefined){
+    pill.hidden=false;
+    pill.className='stock'+(shop.verfuegbar===0?' out':shop.verfuegbar<=10?' low':'');
+    pill.textContent = shop.verfuegbar===0 ? 'Ausverkauft' : `Nur noch ${shop.verfuegbar} Stück`;
+  }
+  if(!shop.aktiv){ area.innerHTML=`<div class="notice">Die Bestellung ist gerade geschlossen.${shop.kontakt?'<br>Frag gern direkt bei uns nach: <b>'+esc(shop.kontakt)+'</b>':''}</div>`; return; }
+  if(shop.verfuegbar===0){ area.innerHTML=`<div class="notice">Alle Kalender sind verkauft, danke an alle Käufer! 🎉</div>`; return; }
+  if(!shop.paypal && !shop.ueberweisung){ area.innerHTML=`<div class="notice">Die Bestellung startet in Kürze.</div>`; return; }
+  renderForm();
+}
+
+function renderForm(){
+  const max = Math.min(20, shop.verfuegbar ?? 20);
+  const liefer = shop.abholung_aktiv ? 'abholung' : 'versand';
+  const zahl = shop.ueberweisung ? 'ueberweisung' : 'paypal';
+  document.getElementById('orderArea').innerHTML = `
+  <form class="order" id="orderForm" novalidate>
+    <div class="card">
+      <div class="field"><label>Anzahl</label>
+        <div class="qty"><button type="button" onclick="chgQty(-1)" aria-label="Weniger">−</button><input id="f_anzahl" type="number" min="1" max="${max}" value="1" inputmode="numeric" oninput="updSum()"><button type="button" onclick="chgQty(1)" aria-label="Mehr">+</button></div>
+      </div>
+      <div class="field"><label for="f_name">Name *</label><input id="f_name" autocomplete="name" required></div>
+      <div class="row2">
+        <div class="field"><label for="f_email">E-Mail</label><input id="f_email" type="email" autocomplete="email"></div>
+        <div class="field"><label for="f_tel">Telefon / WhatsApp</label><input id="f_tel" type="tel" autocomplete="tel"></div>
+      </div>
+      <div class="hint" style="margin:-8px 0 16px">Mindestens eins von beiden, damit wir dich erreichen können.</div>
+
+      <div class="field"><label>Wie bekommst du den Kalender?</label>
+        <div class="choices">
+          <label class="choice ${shop.abholung_aktiv?'':'off'}"><input type="radio" name="liefer" value="abholung" ${liefer==='abholung'?'checked':''} onchange="updSum()"><div><b>Abholung</b><span>${esc(shop.abholung_text||'Abholung nach Absprache')} · kostenlos</span></div></label>
+          <label class="choice ${shop.versand_aktiv?'':'off'}"><input type="radio" name="liefer" value="versand" ${liefer==='versand'?'checked':''} onchange="updSum()"><div><b>Versand per Post</b><span>+ ${eur(shop.versandkosten)} pro Bestellung</span></div></label>
+        </div>
+      </div>
+      <div class="field" id="adrField" hidden><label for="f_adr">Lieferadresse *</label><textarea id="f_adr" autocomplete="street-address" placeholder="Straße Hausnr.&#10;PLZ Ort"></textarea></div>
+
+      <div class="field"><label>Bezahlung</label>
+        <div class="choices">
+          <label class="choice ${shop.ueberweisung?'':'off'}"><input type="radio" name="zahl" value="ueberweisung" ${zahl==='ueberweisung'?'checked':''}><div><b>Überweisung</b><span>Bankdaten bekommst du nach dem Absenden</span></div></label>
+          <label class="choice ${shop.paypal?'':'off'}"><input type="radio" name="zahl" value="paypal" ${zahl==='paypal'?'checked':''}><div><b>PayPal</b><span>Direkt-Link mit dem richtigen Betrag nach dem Absenden</span></div></label>
+        </div>
+      </div>
+      <div class="field"><label for="f_bem">Anmerkung (optional)</label><textarea id="f_bem" placeholder="z. B. Wunschtermin für die Abholung"></textarea></div>
+      <input class="hp" id="f_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </div>
+
+    <aside class="card sum">
+      <img src="img/t01.jpg" alt="">
+      <div class="line"><span id="s_qty">1 × Kalender</span><span id="s_items"></span></div>
+      <div class="line"><span>Versand</span><span id="s_ship"></span></div>
+      <div class="total"><span>Gesamt</span><span id="s_total"></span></div>
+      <button class="btn" type="submit" id="submitBtn">Verbindlich bestellen</button>
+      <div class="err" id="err"></div>
+    </aside>
+  </form>`;
+  document.getElementById('orderForm').addEventListener('submit', submitOrder);
+  updSum();
+}
+function qty(){ const el=document.getElementById('f_anzahl'); const max=+el.max; let v=parseInt(el.value,10); if(!(v>=1)) v=1; if(v>max) v=max; return v; }
+function chgQty(d){ const el=document.getElementById('f_anzahl'); el.value=Math.max(1,Math.min(+el.max, qty()+d)); updSum(); }
+function lieferart(){ return document.querySelector('input[name=liefer]:checked')?.value; }
+function updSum(){
+  const n=qty(), versand = lieferart()==='versand' ? Number(shop.versandkosten) : 0;
+  document.getElementById('adrField').hidden = lieferart()!=='versand';
+  document.getElementById('s_qty').textContent = `${n} × Kalender`;
+  document.getElementById('s_items').textContent = eur(n*shop.preis);
+  document.getElementById('s_ship').textContent = versand? eur(versand) : 'kostenlos';
+  document.getElementById('s_total').textContent = eur(Math.round((n*shop.preis+versand)*100)/100);
+}
+function showErr(msg){ const e=document.getElementById('err'); e.textContent=msg; e.style.display='block'; }
+
+async function submitOrder(ev){
+  ev.preventDefault();
+  document.getElementById('err').style.display='none';
+  if(document.getElementById('f_web').value) return;  // Bot
+  const v = id => document.getElementById(id).value.trim();
+  const args = { p_name:v('f_name'), p_email:v('f_email'), p_telefon:v('f_tel'), p_anzahl:qty(),
+    p_lieferart:lieferart(), p_adresse: lieferart()==='versand'? v('f_adr') : '',
+    p_zahlart: document.querySelector('input[name=zahl]:checked')?.value, p_bemerkung:v('f_bem') };
+  if(args.p_name.length<2) return showErr('Bitte gib deinen Namen an.');
+  if(!args.p_email && !args.p_telefon) return showErr('Bitte gib eine E-Mail-Adresse oder Telefonnummer an.');
+  if(args.p_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(args.p_email)) return showErr('Die E-Mail-Adresse sieht nicht richtig aus.');
+  if(args.p_lieferart==='versand' && args.p_adresse.length<10) return showErr('Bitte gib deine vollständige Lieferadresse an.');
+  const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.textContent='Wird gesendet…';
+  try{
+    const res = await rpc('kalender_bestellen', args);
+    renderDone(res, args.p_name);
+  }catch(e){ showErr(e.message); btn.disabled=false; btn.textContent='Verbindlich bestellen'; }
+}
+
+function renderDone(r, name){
+  const zweck = `Kalender Nr. ${r.nr} ${name}`.slice(0,140);
+  const betragStr = Number(r.betrag).toFixed(2);
+  let pay='';
+  if(r.zahlart==='paypal'){
+    const link=`https://paypal.me/${encodeURIComponent(r.paypal_me)}/${betragStr}EUR`;
+    pay = `<p>Bezahl bitte über PayPal. Der Betrag ist schon eingetragen:</p>
+      <p><a class="btn paypal" href="${link}" target="_blank" rel="noopener">Mit PayPal ${eur(r.betrag)} zahlen</a></p>
+      <p class="hint">Bitte schreib <b>„Kalender Nr. ${r.nr}“</b> in die Nachricht an uns, damit wir die Zahlung zuordnen können.</p>`;
+  }else{
+    pay = `<p>Bitte überweise den Betrag auf unser Vereinskonto:</p>
+      <dl>
+        ${r.kontoinhaber?`<dt>Empfänger</dt><dd>${esc(r.kontoinhaber)}</dd>`:''}
+        <dt>IBAN</dt><dd>${esc(r.iban)} <button class="copy" data-copy="${esc(String(r.iban).replace(/\s/g,''))}" onclick="copyTxt(this)">kopieren</button></dd>
+        ${r.bic?`<dt>BIC</dt><dd>${esc(r.bic)}</dd>`:''}
+        <dt>Betrag</dt><dd>${eur(r.betrag)}</dd>
+        <dt>Verwendungszweck</dt><dd>${esc(zweck)} <button class="copy" data-copy="${esc(zweck)}" onclick="copyTxt(this)">kopieren</button></dd>
+      </dl>`;
+  }
+  const uebergabe = r.lieferart==='versand'
+    ? 'Sobald die Zahlung da ist, schicken wir den Kalender an deine Adresse.'
+    : `Sobald die Zahlung da ist, melden wir uns wegen der Abholung (${esc(r.abholung_text||'nach Absprache')}).`;
+  document.getElementById('orderArea').innerHTML = `
+    <div class="done card">
+      <div class="big">🎉</div>
+      <h2>Danke, ${esc(name.split(' ')[0])}!</h2>
+      <p class="sub" style="margin-bottom:0">Deine Bestellung <b>Nr. ${r.nr}</b> über ${r.anzahl} Kalender (${eur(r.betrag)}) ist bei uns eingegangen.<br>Mach dir am besten einen Screenshot von dieser Seite.</p>
+      <div class="card pay">${pay}</div>
+      <p class="sub" style="margin-top:18px">${uebergabe}${r.kontakt?'<br>Fragen? <b>'+esc(r.kontakt)+'</b>':''}</p>
+    </div>`;
+  document.getElementById('bestellen').scrollIntoView({behavior:'smooth'});
+  loadStockOnly();
+}
+async function loadStockOnly(){ try{ const s=await rpc('kalender_shop_info'); if(s.verfuegbar!=null){ const p=document.getElementById('stockPill'); p.textContent=s.verfuegbar===0?'Ausverkauft':`Nur noch ${s.verfuegbar} Stück`; } }catch(e){} }
+function copyTxt(btn){ const t=btn.dataset.copy; navigator.clipboard?.writeText(t).then(()=>{ btn.textContent='kopiert ✓'; setTimeout(()=>btn.textContent='kopieren',1500); }); }
+
+loadShop();
+</script>
+</body>
+</html>
