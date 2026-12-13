@@ -186,7 +186,7 @@
 <section class="block" id="bestellen">
   <div class="wrap">
     <h2>Jetzt <em>bestellen</em></h2>
-    <p class="sub">Formular ausfüllen, danach bekommst du die Zahlungsdaten angezeigt. Sobald das Geld da ist, kümmern wir uns um deinen Kalender.</p>
+    <p class="sub">Formular ausfüllen, danach bezahlst du bequem per PayPal. Sobald das Geld da ist, kümmern wir uns um deinen Kalender.</p>
     <div id="orderArea"><div class="notice">Lade Shop…</div></div>
   </div>
 </section>
@@ -194,7 +194,7 @@
 <section class="block faq">
   <div class="wrap">
     <h2>Fragen &amp; <em>Antworten</em></h2>
-    <details><summary>Wie bezahle ich?</summary><p>Nach dem Absenden siehst du unsere Bankverbindung bzw. einen PayPal-Link mit dem passenden Betrag. Gib bitte die Bestellnummer als Verwendungszweck an, damit wir die Zahlung zuordnen können.</p></details>
+    <details><summary>Wie bezahle ich?</summary><p>Per PayPal. Nach dem Absenden bekommst du einen PayPal-Link, in dem der richtige Betrag schon eingetragen ist. Schreib bitte deine Bestellnummer in die Nachricht, damit wir die Zahlung zuordnen können. Du hast kein PayPal? Dann melde dich kurz bei uns.</p></details>
     <details><summary>Wann bekomme ich meinen Kalender?</summary><p>Sobald deine Zahlung eingegangen ist. Bei Abholung melden wir uns wegen eines Termins, beim Versand geht der Kalender in den nächsten Tagen raus.</p></details>
     <details><summary>Kann ich mehrere Kalender bestellen?</summary><p>Klar, die Anzahl kannst du im Formular wählen. Die Versandkosten fallen pro Bestellung nur einmal an.</p></details>
     <details><summary>Wofür wird das Geld verwendet?</summary><p>Der Erlös fließt in die Apfelstädter Kirmes und die Arbeit unseres Vereins.</p></details>
@@ -308,7 +308,7 @@ async function loadShop(){
 function renderForm(){
   const max = Math.min(20, shop.verfuegbar ?? 20);
   const liefer = shop.abholung_aktiv ? 'abholung' : 'versand';
-  const zahl = shop.ueberweisung ? 'ueberweisung' : 'paypal';
+  const zahl = shop.paypal ? 'paypal' : 'ueberweisung';
   document.getElementById('orderArea').innerHTML = `
   <form class="order" id="orderForm" novalidate>
     <div class="card">
@@ -332,8 +332,8 @@ function renderForm(){
 
       <div class="field"><label>Bezahlung</label>
         <div class="choices">
-          <label class="choice ${shop.ueberweisung?'':'off'}"><input type="radio" name="zahl" value="ueberweisung" ${zahl==='ueberweisung'?'checked':''}><div><b>Überweisung</b><span>Bankdaten bekommst du nach dem Absenden</span></div></label>
-          <label class="choice ${shop.paypal?'':'off'}"><input type="radio" name="zahl" value="paypal" ${zahl==='paypal'?'checked':''}><div><b>PayPal</b><span>Direkt-Link mit dem richtigen Betrag nach dem Absenden</span></div></label>
+          ${shop.paypal?`<label class="choice"><input type="radio" name="zahl" value="paypal" ${zahl==='paypal'?'checked':''}><div><b>PayPal</b><span>Nach dem Absenden bekommst du einen Link, in dem der Betrag schon eingetragen ist</span></div></label>`:''}
+          ${shop.ueberweisung?`<label class="choice"><input type="radio" name="zahl" value="ueberweisung" ${zahl==='ueberweisung'?'checked':''}><div><b>Überweisung</b><span>Bankdaten bekommst du nach dem Absenden</span></div></label>`:''}
         </div>
       </div>
       <div class="field"><label for="f_bem">Anmerkung (optional)</label><textarea id="f_bem" placeholder="z. B. Wunschtermin für die Abholung"></textarea></div>
