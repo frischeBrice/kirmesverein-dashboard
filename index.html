@@ -2098,11 +2098,32 @@ function renderStrafenauswertung(){
 
   let body='';
   if(tab==='auswertung'){
+    // Alle aktiven Mitglieder – auch ohne Strafen (0 €). Pausierte Mitglieder und Gäste sind von
+    // der Bewertung ausgenommen und stehen separat darunter (Akte bleibt für sie abrufbar).
+    const zeile=e=>[
+      e.id?`<span style="cursor:pointer;text-decoration:underline dotted" title="Strafen ansehen/bearbeiten/eintragen" onclick="viewMemberStrafenModal('${e.id}')">${esc(e.label)}</span>`:esc(e.label),
+      e.anzahl, eur(e.summe),
+      e.anzahl?`<button class="btn ghost sm" onclick="viewStrafakteModal(decodeURIComponent('${akteKeyJs(e.id||e.key)}'))">📁 Akte</button>`:'',
+    ];
+    const byId=new Map(st.perMemberWithId.filter(e=>e.id).map(e=>[e.id,e]));
+    const bewertet=members
+      .filter(m=>!m.pausiert && (m.display_name||'').trim().toLowerCase()!=='test test')
+      .map(m=>byId.get(m.id)||{label:m.display_name||m.username,anzahl:0,summe:0,id:m.id,key:m.id})
+      .sort((a,b)=>b.summe-a.summe||b.anzahl-a.anzahl||String(a.label).localeCompare(String(b.label),'de'));
+    const ausgenommen=[
+      ...members.filter(m=>m.pausiert).map(m=>byId.get(m.id)||{label:m.display_name||m.username,anzahl:0,summe:0,id:m.id,key:m.id})
+        .map(e=>({...e,label:e.label+' (pausiert)'})),
+      ...st.perMemberWithId.filter(e=>!e.id),
+    ].sort((a,b)=>b.summe-a.summe);
     body=`
     <div class="panel">
       <div class="sectionbar"><h3 style="font-size:15px">📊 Auswertung pro Mitglied</h3></div>
-      ${st.perMemberWithId.length?tbl(['Mitglied','Anzahl','Summe',''],st.perMemberWithId.map(e=>[e.id?`<span style="cursor:pointer;text-decoration:underline dotted" title="Strafen ansehen/bearbeiten/eintragen" onclick="viewMemberStrafenModal('${e.id}')">${esc(e.label)}</span>`:esc(e.label),e.anzahl,eur(e.summe),`<button class="btn ghost sm" onclick="viewStrafakteModal(decodeURIComponent('${akteKeyJs(e.id||e.key)}'))">📁 Akte</button>`])):'<div class="empty">Keine Strafen erfasst.</div>'}
-    </div>`;
+      ${bewertet.length?tbl(['Mitglied','Anzahl','Summe',''],bewertet.map(zeile)):'<div class="empty">Keine Mitglieder.</div>'}
+    </div>
+    ${ausgenommen.length?`<div class="panel">
+      <div class="sectionbar"><h3 style="font-size:15px">⏸ Nicht in der Bewertung (pausiert &amp; Gäste)</h3></div>
+      ${tbl(['Name','Anzahl','Summe',''],ausgenommen.map(zeile))}
+    </div>`:''}`;
   } else if(tab==='statistik'){
     const ortEntries=st.perOrt.map(([label,anzahl])=>({label,anzahl}));
     const weekdayEntries=STAT_WOCHENTAGE.map((label,i)=>({label,anzahl:st.byWeekday[i]}));
