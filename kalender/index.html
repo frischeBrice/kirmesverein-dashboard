@@ -47,6 +47,13 @@
   .lead{color:var(--muted);font-size:17px;margin:0 0 22px}
   .price{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
   .price b{font-size:40px;font-weight:800}
+  .price s{color:var(--muted);font-size:22px;font-weight:600}
+  .price.deal b{color:#ff6b6b}
+  .xmas{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#b3262d,#d6453b);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:7px 14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(179,38,45,.35)}
+  .xmas small{font-weight:600;opacity:.9}
+  .topbar{background:linear-gradient(90deg,#8e1d23,#c43a33,#8e1d23);color:#fff;text-align:center;font-weight:700;font-size:14px;padding:8px 14px}
+  .topbar a{color:#fff}
+  .sum .save{color:#ff8a80;font-weight:700}
   .stock{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
   .stock::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
   .stock.low::before{background:var(--accent)}
@@ -147,6 +154,7 @@
 </head>
 <body>
 
+<div class="topbar" id="topbar" hidden></div>
 <header class="top">
   <div class="wrap">
     <img src="img/logo.png" alt="Wappen der Apfelstädter Jugendkirmesgesellschaft">
@@ -160,10 +168,11 @@
   <div class="wrap">
     <div class="guard cover" data-lb="0"><img src="img/p01.jpg" alt="Titelseite des Sexy Burschenkalenders 2027" style="border-radius:10px"></div>
     <div>
+      <div id="aktionBadge" class="xmas" hidden></div>
       <div class="kicker">Restposten · solange der Vorrat reicht</div>
       <h1><span class="script">sexy</span><span class="caps">Burschen&shy;kalender</span> 2027</h1>
       <p class="lead">Zwölf Monate, zwölf Motive: Die Burschen der Apfelstädter Kirmes zeigen sich von ihrer besten Seite. Welche Motive dich erwarten? Drei verraten wir, der Rest bleibt eine Überraschung.</p>
-      <div class="price"><b id="heroPrice">7,99 €</b> <span id="stockPill" class="stock" hidden></span></div>
+      <div class="price" id="priceBox"><b id="heroPrice">7,99 €</b> <s id="heroOld" hidden></s> <span id="stockPill" class="stock" hidden></span></div>
       <a class="btn" href="#bestellen">Kalender bestellen</a>
       <ul class="facts">
         <li>Querformat, ca. A4</li>
@@ -285,6 +294,32 @@ async function rpc(fn, args){
 function toggleImpressum(e){ e.preventDefault(); const el=document.getElementById('impressum'); el.classList.toggle('show'); if(el.classList.contains('show')) el.scrollIntoView({behavior:'smooth'}); }
 for(const [k,v] of Object.entries(IMPRESSUM)){ const el=document.getElementById('imp'+k[0].toUpperCase()+k.slice(1)); if(el) el.textContent=v; }
 
+/* ===== Rabattaktion ===== */
+let aktionTimer=null;
+function restZeit(bis){
+  const ms=new Date(bis)-Date.now(); if(ms<=0) return null;
+  const t=Math.floor(ms/86400000), h=Math.floor(ms/3600000)%24, m=Math.floor(ms/60000)%60;
+  return t>=2 ? `noch ${t} Tage` : t===1 ? `noch 1 Tag ${h} Std.` : h>0 ? `noch ${h} Std. ${m} Min.` : `noch ${m} Min.`;
+}
+function renderAktion(){
+  const on=!!(shop&&shop.aktion&&shop.preis_regulaer>shop.preis);
+  const old=document.getElementById('heroOld'), badge=document.getElementById('aktionBadge'), bar=document.getElementById('topbar');
+  document.getElementById('priceBox').classList.toggle('deal',on);
+  old.hidden=badge.hidden=bar.hidden=!on;
+  clearInterval(aktionTimer);
+  if(!on) return;
+  old.textContent=eur(shop.preis_regulaer);
+  const titel=esc(shop.aktion_text||'Aktion');
+  const tick=()=>{
+    const rest=shop.aktion_bis?restZeit(shop.aktion_bis):'';
+    if(rest===null){ clearInterval(aktionTimer); loadShop(); return; }   // Aktion abgelaufen -> regulären Preis neu laden
+    const bis=shop.aktion_bis?new Date(shop.aktion_bis).toLocaleDateString('de-DE',{day:'numeric',month:'long'}):'';
+    badge.innerHTML=`🎄 ${titel}${rest?' <small>· '+rest+'</small>':''}`;
+    bar.innerHTML=`🎄 ${titel}: jeder Kalender nur <b>${eur(shop.preis)}</b> statt ${eur(shop.preis_regulaer)}${bis?' – nur bis '+bis:''} · <a href="#bestellen">Jetzt bestellen</a>`;
+  };
+  tick(); aktionTimer=setInterval(tick,30000);
+}
+
 /* ===== Shop ===== */
 const stockText = n => n===0 ? 'Ausverkauft' : n>30 ? `${n} Stück verfügbar` : `Nur noch ${n} Stück`;
 let shop=null;
@@ -293,6 +328,7 @@ async function loadShop(){
   try{ shop = await rpc('kalender_shop_info'); }
   catch(e){ area.innerHTML=`<div class="notice">Der Shop ist gerade nicht erreichbar. Bitte versuch es später nochmal.</div>`; return; }
   document.getElementById('heroPrice').textContent = eur(shop.preis);
+  renderAktion();
   if(shop.kontakt){ const k=document.getElementById('kontaktLine'); k.hidden=false; k.innerHTML='Noch Fragen? Schreib uns: <b>'+esc(shop.kontakt)+'</b>'; }
   const pill=document.getElementById('stockPill');
   if(shop.verfuegbar!==null && shop.verfuegbar!==undefined){
@@ -344,6 +380,7 @@ function renderForm(){
     <aside class="card sum">
       <div class="guard"><img src="img/t01.jpg" alt=""></div>
       <div class="line"><span id="s_qty">1 × Kalender</span><span id="s_items"></span></div>
+      <div class="line save" id="s_save" hidden></div>
       <div class="line"><span>Versand</span><span id="s_ship"></span></div>
       <div class="total"><span>Gesamt</span><span id="s_total"></span></div>
       <button class="btn" type="submit" id="submitBtn">Verbindlich bestellen</button>
@@ -359,7 +396,9 @@ function lieferart(){ return document.querySelector('input[name=liefer]:checked'
 function updSum(){
   const n=qty(), versand = lieferart()==='versand' ? Number(shop.versandkosten) : 0;
   document.getElementById('adrField').hidden = lieferart()!=='versand';
-  document.getElementById('s_qty').textContent = `${n} × Kalender`;
+  document.getElementById('s_qty').textContent = `${n} × Kalender à ${eur(shop.preis)}`;
+  const sv=document.getElementById('s_save');
+  if(shop.aktion){ sv.hidden=false; sv.innerHTML=`<span>🎄 ${esc(shop.aktion_text||'Aktion')}</span><span>−${eur(n*(shop.preis_regulaer-shop.preis))}</span>`; } else sv.hidden=true;
   document.getElementById('s_items').textContent = eur(n*shop.preis);
   document.getElementById('s_ship').textContent = versand? eur(versand) : 'kostenlos';
   document.getElementById('s_total').textContent = eur(Math.round((n*shop.preis+versand)*100)/100);

@@ -5146,6 +5146,25 @@ function ensureKvvSel(){ if(!kvvSel || !kartenvorverkauf.find(a=>a.id===kvvSel))
    Hier: Einstellungen (Preis, Bestand, Bankdaten, PayPal, Schalter) + Bestellliste abhaken. */
 const KSHOP_URL = location.origin + '/kalender/';
 function kshopFmtDT(iso){ if(!iso) return ''; const d=new Date(iso); return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}); }
+function kshopToLocal(iso){ if(!iso) return ''; const d=new Date(iso); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); }
+function kshopAktionLaeuft(c){ return !!(c&&c.aktion_aktiv&&c.aktion_preis!=null&&Number(c.aktion_preis)<Number(c.preis)&&(!c.aktion_bis||new Date(c.aktion_bis)>new Date())); }
+function kshopAktionStatus(c){
+  if(kshopAktionLaeuft(c)) return ' <span class="pill ok mini">läuft gerade: '+eur(c.aktion_preis)+(c.aktion_bis?' bis '+new Date(c.aktion_bis).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')+'</span>';
+  if(c.aktion_aktiv&&c.aktion_bis&&new Date(c.aktion_bis)<=new Date()) return ' <span class="pill gray mini">abgelaufen</span>';
+  return '';
+}
+function kshopAktionFields(c){
+  if(!('aktion_aktiv' in c)) return '<div class="note" style="margin-top:14px">🎄 Für die Rabattaktion bitte einmal <b>add_kalender_shop_rabatt.sql</b> im Supabase SQL-Editor ausführen und neu laden.</div>';
+  return `
+      <h3 style="margin-top:18px">🎄 Rabattaktion</h3>
+      <div class="submuted" style="margin:-4px 0 10px">Solange die Aktion läuft, gilt auf der Shop-Seite der Aktionspreis (alter Preis durchgestrichen, Banner oben, bei Enddatum mit Countdown). Ohne Enddatum läuft sie, bis du den Haken rausnimmst.${kshopAktionStatus(c)}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+        <label>Aktionspreis pro Kalender (€)<input id="ks_aktion_preis" type="number" step="0.01" min="0" value="${c.aktion_preis??''}"></label>
+        <label>Aktion endet am (optional)<input id="ks_aktion_bis" type="datetime-local" value="${kshopToLocal(c.aktion_bis)}"></label>
+        <label>Name der Aktion<input id="ks_aktion_text" value="${esc(c.aktion_text||'')}" placeholder="z. B. Weihnachtsaktion"></label>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="ks_aktion_aktiv" ${c.aktion_aktiv?'checked':''} style="width:auto"> Rabattaktion aktiv</label>`;
+}
 function renderKalenderShop(){
   const body=document.getElementById('sonstBody');
   const c=kalenderShopCfg;
@@ -5171,7 +5190,7 @@ function renderKalenderShop(){
     <div class="panel">
       <h3>📅 Kalender-Shop
         <span class="grow">
-          <span class="pill ${c.aktiv?'ok':'no'}">${c.aktiv?'Shop offen':'Shop geschlossen'}</span>
+          <span class="pill ${c.aktiv?'ok':'no'}">${c.aktiv?'Shop offen':'Shop geschlossen'}</span>${kshopAktionLaeuft(c)?' <span class="pill warn">🎄 '+esc(c.aktion_text||'Aktion')+' '+eur(c.aktion_preis)+'</span>':''}
           <a class="btn ghost sm" href="${KSHOP_URL}" target="_blank" rel="noopener">🔗 Shop-Seite öffnen</a>
           <button class="btn ghost sm" onclick="navigator.clipboard.writeText('${KSHOP_URL}').then(()=>alert('Link kopiert: ${KSHOP_URL}'))">📋 Link kopieren</button>
         </span>
@@ -5233,6 +5252,7 @@ function renderKalenderShop(){
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ks_abholung_aktiv" ${c.abholung_aktiv?'checked':''} style="width:auto"> Abholung anbieten</label>
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ks_versand_aktiv" ${c.versand_aktiv?'checked':''} style="width:auto"> Versand anbieten</label>
       </div>
+      ${kshopAktionFields(c)}
       <button class="btn" onclick="kshopSaveCfg()">💾 Einstellungen speichern</button>
     </div>`;
 }
@@ -5249,6 +5269,14 @@ async function kshopSaveCfg(){
     versand_aktiv:document.getElementById('ks_versand_aktiv').checked,
     updated_at:new Date().toISOString(),
   };
+  if(document.getElementById('ks_aktion_aktiv')){
+    patch.aktion_aktiv=document.getElementById('ks_aktion_aktiv').checked;
+    patch.aktion_preis=num('ks_aktion_preis',null);
+    patch.aktion_bis=val('ks_aktion_bis')?new Date(val('ks_aktion_bis')).toISOString():null;
+    patch.aktion_text=val('ks_aktion_text')||null;
+    if(patch.aktion_aktiv && !(patch.aktion_preis>0 && patch.aktion_preis<patch.preis)){ alert('Der Aktionspreis muss größer als 0 und kleiner als der normale Preis sein.'); return; }
+    if(patch.aktion_aktiv && patch.aktion_bis && new Date(patch.aktion_bis)<=new Date()){ alert('Das Enddatum der Aktion liegt in der Vergangenheit.'); return; }
+  }
   if(patch.aktiv && !patch.iban && !patch.paypal_me){ alert('Zum Öffnen des Shops braucht es mindestens eine IBAN oder einen PayPal.me-Namen.'); return; }
   if(patch.aktiv && !patch.abholung_aktiv && !patch.versand_aktiv){ alert('Bitte mindestens Abholung oder Versand anbieten.'); return; }
   const {error}=await sb.from('kalender_shop_config').update(patch).eq('id',1);
