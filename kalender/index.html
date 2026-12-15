@@ -286,6 +286,7 @@ function toggleImpressum(e){ e.preventDefault(); const el=document.getElementByI
 for(const [k,v] of Object.entries(IMPRESSUM)){ const el=document.getElementById('imp'+k[0].toUpperCase()+k.slice(1)); if(el) el.textContent=v; }
 
 /* ===== Shop ===== */
+const stockText = n => n===0 ? 'Ausverkauft' : n>30 ? `${n} Stück verfügbar` : `Nur noch ${n} Stück`;
 let shop=null;
 async function loadShop(){
   const area=document.getElementById('orderArea');
@@ -297,7 +298,7 @@ async function loadShop(){
   if(shop.verfuegbar!==null && shop.verfuegbar!==undefined){
     pill.hidden=false;
     pill.className='stock'+(shop.verfuegbar===0?' out':shop.verfuegbar<=10?' low':'');
-    pill.textContent = shop.verfuegbar===0 ? 'Ausverkauft' : `Nur noch ${shop.verfuegbar} Stück`;
+    pill.textContent = stockText(shop.verfuegbar);
   }
   if(!shop.aktiv){ area.innerHTML=`<div class="notice">Die Bestellung ist gerade geschlossen.${shop.kontakt?'<br>Frag gern direkt bei uns nach: <b>'+esc(shop.kontakt)+'</b>':''}</div>`; return; }
   if(shop.verfuegbar===0){ area.innerHTML=`<div class="notice">Alle Kalender sind verkauft, danke an alle Käufer! 🎉</div>`; return; }
@@ -417,7 +418,7 @@ function renderDone(r, name){
   document.getElementById('bestellen').scrollIntoView({behavior:'smooth'});
   loadStockOnly();
 }
-async function loadStockOnly(){ try{ const s=await rpc('kalender_shop_info'); if(s.verfuegbar!=null){ const p=document.getElementById('stockPill'); p.textContent=s.verfuegbar===0?'Ausverkauft':`Nur noch ${s.verfuegbar} Stück`; } }catch(e){} }
+async function loadStockOnly(){ try{ const s=await rpc('kalender_shop_info'); if(s.verfuegbar!=null){ const p=document.getElementById('stockPill'); p.textContent=stockText(s.verfuegbar); } }catch(e){} }
 function copyTxt(btn){ const t=btn.dataset.copy; navigator.clipboard?.writeText(t).then(()=>{ btn.textContent='kopiert ✓'; setTimeout(()=>btn.textContent='kopieren',1500); }); }
 
 /* Bilder schützen: Rechtsklick, Ziehen und Long-Press-Menü auf Bildern unterbinden.
