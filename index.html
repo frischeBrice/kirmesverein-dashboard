@@ -1485,6 +1485,7 @@ function groupStrafenForFeed(list){
       visible_at: first.visible_at,
       ort: first.ort||null,
       actual_written_by: first.actual_written_by||null,
+      schreiber_freitext: first.schreiber_freitext||null,
       zeit_unbekannt: !!first.zeit_unbekannt,
       gestrichen: !!first.gestrichen,
     });
@@ -1524,7 +1525,9 @@ function renderStrafeFeedCard(item,parentMap){
   // Nur wenn der Admin-Schalter an ist, decken wir den echten Schreiber für den Admin auf
   // (siehe adminNamenSichtbar/thron_config) – sonst wie immer "von Anonym".
   const revealed = adminNamenSichtbar && item.actual_written_by ? members.find(m=>m.id===item.actual_written_by) : null;
-  const authorHtml = revealed
+  const authorHtml = item.schreiber_freitext
+    ? `<span class="feedcard-author">von ${esc(item.schreiber_freitext)}</span>`
+    : revealed
     ? `<span class="feedcard-author" style="color:#f59e0b">von 👁 ${esc(revealed.display_name||revealed.username)}</span>`
     : `<span class="feedcard-author">von Anonym</span>`;
   const menuKey=item.strafeIds.join('_'); // reine DOM-id, Kommas sind dort nicht erlaubt
@@ -1647,7 +1650,7 @@ function strafenauswertungStats(){
     if(s.gestrichen) return;
     const key=s.mitglied_id||('gast:'+(s.gast_name||'?'));
     const label=s.mitglied_id?memberName(s.mitglied_id):((s.gast_name||'Unbekannt')+' (Gast)');
-    const e=byMember[key]||(byMember[key]={label,anzahl:0,summe:0,id:s.mitglied_id||null});
+    const e=byMember[key]||(byMember[key]={label,anzahl:0,summe:0,id:s.mitglied_id||null,key});
     e.anzahl++; e.summe+=Number(s.betrag)||0;
   });
   const perMemberWithId=Object.values(byMember).sort((a,b)=>b.summe-a.summe);
@@ -1727,6 +1730,7 @@ function strafakteParagraph(kat){
 // bestehende "👁️ Schreiber-Namen für mich"-Schalter (adminNamenSichtbar) an ist – exakt dieselbe
 // Regel wie im Forum, nur jetzt zusätzlich hier in der Strafakte als eigene Spalte statt Fußzeile.
 function strafakteSchreiberLabel(s){
+  if(s.schreiber_freitext) return esc(s.schreiber_freitext);
   if(!s.is_anonymous){
     const w=s.written_by?members.find(x=>x.id===s.written_by):null;
     return w?esc(w.display_name||w.username):'–';
@@ -1766,11 +1770,22 @@ function strafakteBeschreibung(s){
 }
 // Baut NUR den Inhalt (kein <html>/<head>/<body>) - einsetzbar sowohl in der Vorschau (Modal)
 // als auch in der Druckfläche, beide bekommen exakt dasselbe Dokument zu sehen.
+// Akte-Schlüssel: Mitglieds-ID ODER "gast:<Name>" (Gäste ohne Profil, Spalte gast_name).
+// Für onclick-Attribute URI-kodiert (Namen können Anführungszeichen enthalten).
+function akteKeyJs(k){ return encodeURIComponent(k||'').replace(/'/g,'%27'); }
+function strafakteGastNamen(){
+  return [...new Set(strafenAlle.filter(s=>!s.mitglied_id).map(s=>s.gast_name||'Unbekannt'))].sort((a,b)=>a.localeCompare(b,'de'));
+}
 function strafakteDoc(memberId){
-  const m=members.find(x=>x.id===memberId);
+  const istGast=String(memberId||'').startsWith('gast:');
+  const gastName=istGast?String(memberId).slice(5):null;
+  const m=istGast ? {display_name:gastName+' (Gast)', avatar_url:null} : members.find(x=>x.id===memberId);
   if(!m) return {html:'<div class="empty">Mitglied nicht gefunden.</div>',count:0};
-  const rows=strafenAlle.filter(s=>s.mitglied_id===memberId).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-  const aktenNr=strafakteAktenzeichen(memberId);
+  const rows=strafenAlle.filter(s=>istGast ? (!s.mitglied_id && (s.gast_name||'Unbekannt')===gastName) : s.mitglied_id===memberId)
+    .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  const aktenNr=istGast
+    ? `AJK-${new Date().getFullYear()}-G${String(strafakteGastNamen().indexOf(gastName)+1).padStart(3,'0')}`
+    : strafakteAktenzeichen(memberId);
   const gesamt=rows.filter(s=>!s.gestrichen).reduce((a,s)=>a+(Number(s.betrag)||0),0);
   const groups=[]; const groupMap=new Map();
   rows.forEach(s=>{
@@ -1889,7 +1904,7 @@ function viewStrafakteModal(memberId){
   openModal(`<h3>📁 Strafakte${doc.memberName?` – ${esc(doc.memberName)}`:''}</h3>
     <div style="max-height:60vh;overflow:auto;border-radius:10px;margin-bottom:14px">${doc.html}</div>
     <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Schließen</button>
-      <button class="btn" onclick="printStrafakte('${memberId}')">🖨 Als PDF drucken</button></div>`,true);
+      <button class="btn" onclick="printStrafakte(decodeURIComponent('${akteKeyJs(memberId)}'))">🖨 Als PDF drucken</button></div>`,true);
 }
 function printStrafakte(memberId){
   const doc=strafakteDoc(memberId);
@@ -1917,15 +1932,36 @@ function viewMemberStrafenModal(memberId){
 // Paragraph→Absatz-Auswahl wie beim Bearbeiten. Schreiber wird auf den eingeloggten Admin
 // gesetzt (nicht anonym, sofort sichtbar) – Dashboard-Einträge spielen nicht das Geheime-
 // Schreiber-Verzögerungsspiel mit.
+// Schreiber-Feld (Eintragen + Bearbeiten): Passt der eingetippte Name genau zu einem Mitglied,
+// wird wie bisher written_by/actual_written_by auf dessen Profil gesetzt. Sonst ist es ein
+// individueller Schreiber (z. B. "Kirmesgericht" oder jemand ohne App-Profil) → Spalte
+// strafen.schreiber_freitext (SQL add_strafen_schreiber_freitext.sql). Leer = kein Schreiber.
+function schreiberFeldHtml(value){
+  return `<label class="field"><span>Schreiber (Mitglied auswählen oder beliebigen Namen eintippen)</span>
+      <input id="sa_schreiber" list="sa_schreiber_list" value="${esc(value||'')}" placeholder="z. B. Kirmesgericht">
+      <datalist id="sa_schreiber_list"><option value="Kirmesgericht">${members.map(x=>`<option value="${esc(x.display_name||x.username)}">`).join('')}</datalist>
+    </label>`;
+}
+function schreiberPatchAusName(name){
+  name=(name||'').trim();
+  if(!name) return {written_by:null, actual_written_by:null, schreiber_freitext:null};
+  const match=members.find(x=>(x.display_name||x.username||'').trim().toLowerCase()===name.toLowerCase());
+  if(match) return {written_by:match.id, actual_written_by:match.id, schreiber_freitext:null};
+  return {written_by:null, actual_written_by:null, schreiber_freitext:name};
+}
+// Aktueller Schreiber-Name einer Strafe fürs Bearbeiten-Feld (geheime/anonyme bleiben leer,
+// solange sie nicht bewusst überschrieben werden).
+function schreiberAnzeigeName(s){
+  if(s.schreiber_freitext) return s.schreiber_freitext;
+  if(!s.is_anonymous && s.written_by){ const w=members.find(x=>x.id===s.written_by); if(w) return w.display_name||w.username; }
+  return '';
+}
 function addStrafeModal(memberId){
   const katTree=computeKatalogTree();
   const paragraphOptions='<option value="" selected>– kein Vergehen zugeordnet –</option>'+buildParagraphSelectHtml(katTree,'');
   openModal(`<h3>➕ Neue Strafe</h3>
     <label class="field"><span>Mitglied</span><select id="sa_mitglied"><option value="">– kein Mitglied (Gast) –</option>${members.map(x=>`<option value="${x.id}" ${x.id===memberId?'selected':''}>${esc(x.display_name||x.username)}</option>`).join('')}</select></label>
-    <label class="field"><span>Schreiber (frei eintippbar, mit Vorschlägen aus den Mitgliedern)</span>
-      <input id="sa_schreiber" list="sa_schreiber_list" value="Kirmesgericht">
-      <datalist id="sa_schreiber_list">${members.map(x=>`<option value="${esc(x.display_name||x.username)}">`).join('')}</datalist>
-    </label>
+    ${schreiberFeldHtml('Kirmesgericht')}
     <label class="field"><span>Paragraph</span>
       <select id="sa_paragraph" onchange="onParagraphChange(this.value,1)">${paragraphOptions}</select>
     </label>
@@ -1942,17 +1978,7 @@ function addStrafeModal(memberId){
 async function createStrafe(btn){
   const mitgliedId=val('sa_mitglied')||null;
   if(!mitgliedId){ alert('Bitte ein Mitglied auswählen.'); return; }
-  // Schreiber ist ein freies Textfeld (mit Vorschlägen), standardmäßig "Kirmesgericht" – written_by/
-  // actual_written_by sind aber feste Verweise auf ein echtes Mitgliedsprofil (gleiche Spalten wie
-  // in der App). Der eingetippte Name wird deshalb auf ein Mitglied mit genau diesem Namen
-  // aufgelöst; "Kirmesgericht" muss also selbst als Mitglied/Kirmeshelfer-Profil existieren.
-  const schreiberName=(val('sa_schreiber')||'').trim();
-  let schreiberId=null;
-  if(schreiberName){
-    const match=members.find(x=>(x.display_name||x.username||'').trim().toLowerCase()===schreiberName.toLowerCase());
-    if(!match){ alert(`Kein Mitglied namens "${schreiberName}" gefunden. Bitte einen Namen aus den Vorschlägen übernehmen oder das Feld leeren.`); return; }
-    schreiberId=match.id;
-  }
+  const schreiber=schreiberPatchAusName(val('sa_schreiber'));
   const row={
     mitglied_id: mitgliedId,
     katalog_id: val('sa_paragraph') ? (val('sa_absatz')||null) : null,
@@ -1961,8 +1987,7 @@ async function createStrafe(btn){
     ort: val('sa_ort')||null,
     ort_typ: null,
     notiz: val('sa_notiz')||null,
-    written_by: schreiberId,
-    actual_written_by: schreiberId,
+    ...schreiber,
     is_anonymous: false,
     visible_at: new Date().toISOString(),
     group_id: null,
@@ -2076,7 +2101,7 @@ function renderStrafenauswertung(){
     body=`
     <div class="panel">
       <div class="sectionbar"><h3 style="font-size:15px">📊 Auswertung pro Mitglied</h3></div>
-      ${st.perMemberWithId.length?tbl(['Mitglied','Anzahl','Summe',''],st.perMemberWithId.map(e=>[e.id?`<span style="cursor:pointer;text-decoration:underline dotted" title="Strafen ansehen/bearbeiten/eintragen" onclick="viewMemberStrafenModal('${e.id}')">${esc(e.label)}</span>`:esc(e.label),e.anzahl,eur(e.summe),e.id?`<button class="btn ghost sm" onclick="viewStrafakteModal('${e.id}')">📁 Akte</button>`:''])):'<div class="empty">Keine Strafen erfasst.</div>'}
+      ${st.perMemberWithId.length?tbl(['Mitglied','Anzahl','Summe',''],st.perMemberWithId.map(e=>[e.id?`<span style="cursor:pointer;text-decoration:underline dotted" title="Strafen ansehen/bearbeiten/eintragen" onclick="viewMemberStrafenModal('${e.id}')">${esc(e.label)}</span>`:esc(e.label),e.anzahl,eur(e.summe),`<button class="btn ghost sm" onclick="viewStrafakteModal(decodeURIComponent('${akteKeyJs(e.id||e.key)}'))">📁 Akte</button>`])):'<div class="empty">Keine Strafen erfasst.</div>'}
     </div>`;
   } else if(tab==='statistik'){
     const ortEntries=st.perOrt.map(([label,anzahl])=>({label,anzahl}));
@@ -2440,8 +2465,10 @@ function editStrafeModal(idsStr){
   const mitgliedField = multi
     ? `<label class="field"><span>Mitglieder</span><div class="submuted" style="margin-top:2px">${rows.map(r=>strafeMemberLabel(r)).join(', ')} — bei mehreren Personen hier nicht einzeln änderbar</div></label>`
     : `<label class="field"><span>Mitglied</span><select id="sa_mitglied"><option value="">– kein Mitglied (Gast) –</option>${members.map(m=>`<option value="${m.id}" ${m.id===s.mitglied_id?'selected':''}>${esc(m.display_name||m.username)}</option>`).join('')}</select></label>`;
+  const schreiberAlt=schreiberAnzeigeName(s);
   openModal(`<h3>Strafe bearbeiten${multi?` (Gruppe, ${rows.length} Personen)`:''}</h3>
     ${mitgliedField}
+    ${schreiberFeldHtml(schreiberAlt)}<input type="hidden" id="sa_schreiber_alt" value="${esc(schreiberAlt)}">
     <label class="field"><span>Paragraph</span>
       <select id="sa_paragraph" onchange="onParagraphChange(this.value,${rows.length})">${paragraphOptions}</select>
     </label>
@@ -2466,6 +2493,11 @@ function saveStrafeEdit(idsStr,btn){
     notiz: val('sa_notiz')||null,
   };
   if(ids.length===1) row.mitglied_id = val('sa_mitglied')||null;
+  // Schreiber nur anfassen, wenn er im Feld wirklich geändert wurde – sonst bleiben z. B. geheime
+  // Schreiber (anonym, Feld leer) unverändert. Ein geänderter Schreiber ist danach nicht mehr anonym.
+  if((val('sa_schreiber')||'').trim()!==(val('sa_schreiber_alt')||'').trim()){
+    Object.assign(row, schreiberPatchAusName(val('sa_schreiber')), {is_anonymous:false});
+  }
   withBtn(btn, async()=>{
     const {error}=await sb.from('strafen').update(row).in('id',ids);
     if(error) throw error;
