@@ -104,6 +104,9 @@
   .amount.plus{color:var(--green);font-weight:600}
   .amount.minus{color:var(--red);font-weight:600}
   .submuted{color:var(--muted);font-size:12px;margin-top:3px}
+  .kshop-kontakt{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+  .kshop-kontakt a{color:var(--accent);font-size:13px;font-weight:600;text-decoration:none}
+  .kshop-kontakt a:hover{text-decoration:underline}
   .statusline{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
   .row-actions{display:flex;gap:6px;justify-content:flex-end}
   .icon-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:4px 6px;border-radius:7px}
@@ -5196,7 +5199,7 @@ function renderKalenderShop(){
           <td><b>${b.nr}</b></td>
           <td>${kshopFmtDT(b.created_at)}</td>
           <td><b>${esc(b.name)}</b>
-            <div class="submuted">${[b.email?`<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`:'',b.telefon?`<a href="tel:${esc(b.telefon)}">${esc(b.telefon)}</a>`:''].filter(Boolean).join(' · ')}</div>
+            <div class="kshop-kontakt">${[b.email?`<a href="mailto:${esc(b.email)}">✉️ ${esc(b.email)}</a>`:'',b.telefon?`<a href="tel:${esc(b.telefon)}">📞 ${esc(b.telefon)}</a>`:''].filter(Boolean).join('')}</div>
             ${b.bemerkung?`<div class="submuted">💬 ${esc(b.bemerkung)}</div>`:''}
             ${b.notiz?`<div class="submuted">📝 ${esc(b.notiz)}</div>`:''}</td>
           <td>${b.anzahl}</td>
